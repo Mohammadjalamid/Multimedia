@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MalekCode - أداة احترافية لتحليل ومعالجة الصور مع تحليل الهيستوغرام والفلاتر المكانية"
+    />
+    <meta
+      name="keywords"
+      content="معالجة الصور, تحليل الهيستوغرام, تحرير الصور, فلاتر الصور"
+    />
+    <meta name="author" content="MalekCode" />
+    <title>MalekCode - Image Histogram Analysis</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />  
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>"
+    />
+  </head>
+  <body>
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <h1 class="logo">MalekCode</h1>
+        <p class="tagline">Professional Image Histogram Analysis</p>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-tab active" data-tab="basic">Basic Operations</button>
+      <button class="nav-tab" data-tab="histogram">Histogram Analysis</button>
+      <button class="nav-tab" data-tab="filters">Spatial Filters</button>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- Basic Operations Tab -->
+      <div class="tab-content active" id="tab-basic">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <!-- Upload Section -->
+          <div class="section-card">
+            <h3 class="section-title">Upload Image</h3>
+            <div class="upload-area" id="uploadArea">
+              <div class="upload-icon">📁</div>
+              <p class="upload-text">Drop image here or click to browse</p>
+              <p class="upload-hint">Supports: JPG, PNG, BMP, GIF</p>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" hidden />
+          </div>
+
+          <!-- Scale (Zoom) Section -->
+          <div class="section-card">
+            <h3 class="section-title">SCALE (ZOOM)</h3>
+            <div class="form-group">
+              <label class="form-label">Scale Factor</label>
+              <div class="form-row">
+                <input
+                  type="number"
+                  class="form-input"
+                  id="scaleFactor"
+                  value="1"
+                  min="0.1"
+                  max="5"
+                  step="0.1"
+                  placeholder="1"
+                />
+                <button class="btn btn-primary" id="scaleBtn">Scale</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rotate Section -->
+          <div class="section-card">
+            <h3 class="section-title">ROTATE</h3>
+            <div class="form-group">
+              <label class="form-label">Rotation Angle (°)</label>
+              <div class="form-row">
+                <input
+                  type="number"
+                  class="form-input"
+                  id="rotateAngle"
+                  value="0"
+                  min="-360"
+                  max="360"
+                  step="1"
+                  placeholder="45°"
+                />
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" class="checkbox-input" id="keepSize" />
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-label">Keep Size (Fill)</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <input
+                  type="number"
+                  class="form-input"
+                  id="centerX"
+                  placeholder="Center X (Optional)"
+                />
+              </div>
+              <div class="form-group">
+                <input
+                  type="number"
+                  class="form-input"
+                  id="centerY"
+                  placeholder="Center Y (Optional)"
+                />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="rotateBtn">
+              Rotate
+            </button>
+          </div>
+
+          <!-- Translate Section -->
+          <div class="section-card">
+            <h3 class="section-title">TRANSLATE (MOVE)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">X Offset</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="translateX"
+                  value="0"
+                  placeholder="+X"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Y Offset</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="translateY"
+                  value="0"
+                  placeholder="+Y"
+                />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="translateBtn">
+              Translate
+            </button>
+          </div>
+
+          <!-- Crop Section -->
+          <div class="section-card">
+            <h3 class="section-title">CROP</h3>
+            <ol class="instructions-list">
+              <li>Click "Enable Crop Mode"</li>
+              <li>Draw a box on the image</li>
+              <li>Click "Apply Crop"</li>
+            </ol>
+            <div class="form-group">
+              <button class="btn btn-secondary btn-block" id="cropModeBtn">
+                Enable Crop Mode
+              </button>
+            </div>
+            <button
+              class="btn btn-primary btn-block"
+              id="applyCropBtn"
+              disabled
+            >
+              Apply Crop
+            </button>
+          </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-area">
+          <div class="image-preview-container">
+            <div class="preview-header">
+              <span class="preview-title">IMAGE PREVIEW</span>
+              <div class="preview-info">
+                <span class="info-item"
+                  >Shape: <span id="imageShape">-</span></span
+                >
+              </div>
+            </div>
+            <div class="preview-canvas-wrapper" id="previewWrapper">
+              <div class="preview-placeholder" id="placeholder">
+                <span class="preview-placeholder-icon">🖼️</span>
+                <span class="preview-placeholder-text"
+                  >Upload an image to get started</span
+                >
+              </div>
+              <canvas
+                id="imageCanvas"
+                class="preview-canvas"
+                style="display: none"
+              ></canvas>
+              <div class="crop-box" id="cropBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histogram Analysis Tab -->
+      <div class="tab-content" id="tab-histogram">
+        <aside class="sidebar">
+          <!-- Histogram Operations -->
+          <div class="section-card">
+            <h3 class="section-title">HISTOGRAM OPERATIONS</h3>
+            <div class="form-group">
+              <button class="btn btn-primary btn-block" id="showHistogramBtn">
+                Calculate Histogram
+              </button>
+            </div>
+            <div class="form-group">
+              <button class="btn btn-primary btn-block" id="equalizeBtn">
+                Histogram Equalization
+              </button>
+            </div>
+          </div>
+
+          <!-- Enhancement -->
+          <div class="section-card">
+            <h3 class="section-title">IMAGE ENHANCEMENT</h3>
+            <div class="form-group">
+              <button class="btn btn-secondary btn-block" id="negativeBtn">
+                Negative Transform
+              </button>
+            </div>
+            <div class="form-group">
+              <button class="btn btn-secondary btn-block" id="logBtn">
+                Log Transform
+              </button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Brightness</label>
+              <input
+                type="range"
+                class="range-slider"
+                id="brightnessSlider"
+                min="-100"
+                max="100"
+                value="0"
+              />
+              <span class="value-display" id="brightnessValue">0</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contrast</label>
+              <input
+                type="range"
+                class="range-slider"
+                id="contrastSlider"
+                min="0"
+                max="3"
+                value="1"
+                step="0.1"
+              />
+              <span class="value-display" id="contrastValue">1</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="content-area">
+          <div class="image-preview-container">
+            <div class="preview-header">
+              <span class="preview-title">PROCESSED IMAGE</span>
+            </div>
+            <div class="preview-canvas-wrapper">
+              <canvas
+                id="histogramImageCanvas"
+                class="preview-canvas"
+                style="display: none"
+              ></canvas>
+              <div class="preview-placeholder" id="histPlaceholder">
+                <span class="preview-placeholder-icon">📈</span>
+                <span class="preview-placeholder-text"
+                  >Process an image to see results</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="histogram-container">
+            <div class="histogram-card">
+              <h4 class="section-title">RED CHANNEL</h4>
+              <canvas id="histogramRed" class="histogram-canvas"></canvas>
+            </div>
+            <div class="histogram-card">
+              <h4 class="section-title">GREEN CHANNEL</h4>
+              <canvas id="histogramGreen" class="histogram-canvas"></canvas>
+            </div>
+            <div class="histogram-card">
+              <h4 class="section-title">BLUE CHANNEL</h4>
+              <canvas id="histogramBlue" class="histogram-canvas"></canvas>
+            </div>
+            <div class="histogram-card">
+              <h4 class="section-title">GRAYSCALE</h4>
+              <canvas id="histogramGray" class="histogram-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spatial Filters Tab -->
+      <div class="tab-content" id="tab-filters">
+        <aside class="sidebar">
+          <!-- Smoothing Filters -->
+          <div class="section-card">
+            <h3 class="section-title">SMOOTHING FILTERS</h3>
+            <div class="form-group">
+              <label class="form-label">Kernel Size</label>
+              <input
+                type="number"
+                class="form-input"
+                id="kernelSize"
+                value="3"
+                min="3"
+                max="15"
+                step="2"
+              />
+            </div>
+            <div class="filter-grid">
+              <button class="filter-btn" data-filter="average">Average</button>
+              <button class="filter-btn" data-filter="gaussian">
+                Gaussian
+              </button>
+              <button class="filter-btn" data-filter="median">Median</button>
+              <button class="filter-btn" data-filter="bilateral">
+                Bilateral
+              </button>
+            </div>
+          </div>
+
+          <!-- Edge Detection -->
+          <div class="section-card">
+            <h3 class="section-title">EDGE DETECTION</h3>
+            <div class="filter-grid">
+              <button class="filter-btn" data-edge="sobel">Sobel</button>
+              <button class="filter-btn" data-edge="laplacian">
+                Laplacian
+              </button>
+              <button class="filter-btn" data-edge="canny">Canny</button>
+              <button class="filter-btn" data-edge="prewitt">Prewitt</button>
+            </div>
+          </div>
+
+          <!-- Morphological Operations -->
+          <div class="section-card">
+            <h3 class="section-title">MORPHOLOGICAL</h3>
+            <div class="filter-grid">
+              <button class="filter-btn" data-morph="erode">Erosion</button>
+              <button class="filter-btn" data-morph="dilate">Dilation</button>
+              <button class="filter-btn" data-morph="open">Opening</button>
+              <button class="filter-btn" data-morph="close">Closing</button>
+            </div>
+          </div>
+
+          <!-- Sharpening -->
+          <div class="section-card">
+            <h3 class="section-title">SHARPENING</h3>
+            <div class="form-group">
+              <label class="form-label">Sharpness Amount</label>
+              <input
+                type="range"
+                class="range-slider"
+                id="sharpnessSlider"
+                min="0"
+                max="5"
+                value="1"
+                step="0.1"
+              />
+              <span class="value-display" id="sharpnessValue">1</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="sharpenBtn">
+              Apply Sharpening
+            </button>
+          </div>
+        </aside>
+
+        <div class="content-area">
+          <div class="image-preview-container">
+            <div class="preview-header">
+              <span class="preview-title">FILTERED IMAGE</span>
+              <div class="preview-info">
+                <button class="btn btn-secondary" id="resetFilterBtn">
+                  Reset
+                </button>
+                <button class="btn btn-success" id="saveFilteredBtn">
+                  Save Image
+                </button>
+              </div>
+            </div>
+            <div class="preview-canvas-wrapper">
+              <canvas
+                id="filterImageCanvas"
+                class="preview-canvas"
+                style="display: none"
+              ></canvas>
+              <div class="preview-placeholder" id="filterPlaceholder">
+                <span class="preview-placeholder-icon">🎨</span>
+                <span class="preview-placeholder-text"
+                  >Apply a filter to see results</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Cropped Image Modal -->
+    <div class="modal-overlay" id="cropModal">
+      <div class="modal">
+        <h4 class="modal-title">CROPPED IMAGE</h4>
+        <img class="modal-image" id="croppedImage" src="" alt="Cropped" />
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="cancelCropBtn">Cancel</button>
+          <button class="btn btn-success" id="saveCropBtn">Save Image</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+  </body>
+</html>
